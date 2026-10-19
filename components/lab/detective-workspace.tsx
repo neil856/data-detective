@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Download, FileSpreadsheet, FlaskConical, FolderOpen, Loader2, Search, Sparkles, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Download, FileSpreadsheet, FlaskConical, FolderOpen, Loader2, Search, ShieldCheck, Sparkles, Upload, X } from 'lucide-react'
 import { analyze, formatNumber, LIMITS, numeric, parseCsv, periodOf, prepareTables, type CsvFile, type Investigation, type Mapping, type Report } from '@/lib/detective/engine'
 import { sampleInvestigation } from '@/lib/detective/sample'
 import type { Narrative } from '@/lib/detective/narrative'
