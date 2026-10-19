@@ -1,7 +1,7 @@
 import { z } from 'zod'
 import { analyze, DataError, LIMITS } from '@/lib/detective/engine'
-import { explain } from '@/lib/detective/narrative'
-import { hasGemini, modelConfig, RagError } from '@/lib/rag/gemini'
+import { detectiveModels, explain } from '@/lib/detective/narrative'
+import { hasGemini, RagError } from '@/lib/rag/gemini'
 import { errorResponse, guard, json, readJSON } from '@/lib/rag/http'
 
 export const maxDuration = 120
@@ -16,7 +16,7 @@ export async function POST(request: Request) {
     try { return json({ report, ...await explain(report, input.question, request.signal), aiError: null }) }
     catch (error) {
       if (request.signal.aborted) throw new RagError('Investigation cancelled.', 499)
-      return json({ report, narrative: null, aiError: error instanceof RagError ? error.message.replace('switch to document search', 'review the computed evidence below') : 'The AI explanation could not finish. Your computed evidence is ready; try the explanation again.', model: modelConfig().model })
+      return json({ report, narrative: null, aiError: error instanceof RagError ? error.message.replace('switch to document search', 'review the computed evidence below') : 'The AI explanation could not finish. Your computed evidence is ready; try the explanation again.', model: detectiveModels().model })
     }
   } catch (error) { if (error instanceof DataError) return json({ error: error.message }, 400); return errorResponse(error) }
 }

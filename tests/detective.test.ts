@@ -4,6 +4,7 @@ import { analyze, numeric, parseCsv, periodOf, prepareTables, type Investigation
 import { sampleInvestigation } from '../lib/detective/sample'
 import { POST } from '../app/api/detective/route'
 import { GET } from '../app/api/detective/config/route'
+import { detectiveModels } from '../lib/detective/narrative'
 
 const originalFetch = globalThis.fetch, originalKey = process.env.GEMINI_API_KEY
 afterEach(() => { globalThis.fetch = originalFetch; if (originalKey === undefined) delete process.env.GEMINI_API_KEY; else process.env.GEMINI_API_KEY = originalKey })
@@ -119,7 +120,7 @@ test('per-instance request budget bounds repeated investigation attempts', async
   assert.equal((await POST(repeated.clone())).status, 429)
 })
 
-test('a transient Gemini failure is retried and returns a real validated narrative', async () => {
+test('a transient Gemini failure is retried and returns a validated narrative', async () => {
   process.env.GEMINI_API_KEY = 'sentinel-secret'; let calls = 0
   globalThis.fetch = async () => ++calls === 1 ? new Response('private provider payload', { status: 503 }) : mockGemini(narrative)
   const data = await (await POST(request(sampleInvestigation()))).json()
@@ -132,7 +133,7 @@ test('persistent primary unavailability switches models and reports the actual s
     return models.length < 3 ? new Response('private provider payload', { status: 503 }) : mockGemini(narrative)
   }
   const data = await (await POST(request(sampleInvestigation()))).json()
-  assert.equal(models.length, 3); assert.equal(models[0], models[1]); assert.equal(models[2], 'gemini-3.6-flash')
+  assert.equal(models.length, 3); assert.equal(models[0], models[1]); assert.equal(models[0], detectiveModels().model); assert.equal(models[2], detectiveModels().fallbackModel)
   assert.equal(data.model, models[2]); assert.equal(data.aiError, null); assert.equal(data.narrative.summary, narrative.summary)
 })
 test('invalid credentials, invalid input, billing and quotas do not cause retries or model switching', async () => {
