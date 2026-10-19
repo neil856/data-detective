@@ -118,3 +118,43 @@ test('per-instance request budget bounds repeated investigation attempts', async
   for (let i = 0; i < 4; i++) assert.equal((await POST(repeated.clone())).status, 200)
   assert.equal((await POST(repeated.clone())).status, 429)
 })
+
+test('a transient Gemini failure is retried and returns a real validated narrative', async () => {
+  process.env.GEMINI_API_KEY = 'sentinel-secret'; let calls = 0
+  globalThis.fetch = async () => ++calls === 1 ? new Response('private provider payload', { status: 503 }) : mockGemini(narrative)
+  const data = await (await POST(request(sampleInvestigation()))).json()
+  assert.equal(calls, 2); assert.equal(data.aiError, null); assert.equal(data.narrative.summary, narrative.summary)
+})
+test('persistent primary unavailability switches models and reports the actual successful model', async () => {
+  process.env.GEMINI_API_KEY = 'sentinel-secret'; const models: string[] = []
+  globalThis.fetch = async url => {
+    models.push(String(url).split('/models/')[1].split(':')[0])
+    return models.length < 3 ? new Response('private provider payload', { status: 503 }) : mockGemini(narrative)
+  }
+  const data = await (await POST(request(sampleInvestigation()))).json()
+  assert.equal(models.length, 3); assert.equal(models[0], models[1]); assert.equal(models[2], 'gemini-3.6-flash')
+  assert.equal(data.model, models[2]); assert.equal(data.aiError, null); assert.equal(data.narrative.summary, narrative.summary)
+})
+test('invalid credentials, invalid input, billing and quotas do not cause retries or model switching', async () => {
+  process.env.GEMINI_API_KEY = 'sentinel-secret'
+  for (const status of [400, 401, 402, 403, 429]) {
+    let calls = 0
+    globalThis.fetch = async () => { calls++; return new Response('private provider payload', { status }) }
+    const data = await (await POST(request(simple()))).json()
+    assert.equal(calls, 1); assert.equal(data.narrative, null); assert.equal(data.report.delta, -10)
+    assert.ok(!JSON.stringify(data).includes('private provider payload'))
+  }
+})
+test('retries stop after three provider calls and preserve the computed report', async () => {
+  process.env.GEMINI_API_KEY = 'sentinel-secret'; let calls = 0
+  globalThis.fetch = async () => { calls++; return new Response('provider unavailable', { status: 503 }) }
+  const data = await (await POST(request(simple()))).json()
+  assert.equal(calls, 3); assert.equal(data.narrative, null); assert.equal(data.report.delta, -10)
+})
+test('cancelling during retry backoff prevents additional provider calls', async () => {
+  process.env.GEMINI_API_KEY = 'sentinel-secret'; let calls = 0
+  const abort = new AbortController()
+  globalThis.fetch = async () => { calls++; queueMicrotask(() => abort.abort()); return new Response('provider unavailable', { status: 503 }) }
+  const response = await POST(new Request(request(simple()), { signal: abort.signal }))
+  assert.equal(response.status, 499); assert.equal(calls, 1)
+})

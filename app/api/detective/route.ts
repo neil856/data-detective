@@ -13,7 +13,7 @@ export async function POST(request: Request) {
     const input = await readJSON(request, schema)
     const report = analyze(input)
     if (!hasGemini()) return json({ report, narrative: null, aiError: 'Gemini is not configured for this preview. All computed evidence remains available.', model: null })
-    try { return json({ report, narrative: await explain(report, input.question, request.signal), aiError: null, model: modelConfig().model }) }
+    try { return json({ report, ...await explain(report, input.question, request.signal), aiError: null }) }
     catch (error) {
       if (request.signal.aborted) throw new RagError('Investigation cancelled.', 499)
       return json({ report, narrative: null, aiError: error instanceof RagError ? error.message.replace('switch to document search', 'review the computed evidence below') : 'The AI explanation could not finish. Your computed evidence is ready; try the explanation again.', model: modelConfig().model })
