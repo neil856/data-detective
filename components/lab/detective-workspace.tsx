@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ArrowRight, Check, ChevronDown, Download, FileSpreadsheet, FlaskConical, FolderOpen, Loader2, Search, ShieldCheck, Sparkles, Upload, X } from 'lucide-react'
+import { ArrowRight, Check, ChevronDown, Download, FileSpreadsheet, FlaskConical, FolderOpen, Loader2, Search, Sparkles, Upload, X } from 'lucide-react'
 import { analyze, formatNumber, LIMITS, numeric, parseCsv, periodOf, prepareTables, type CsvFile, type Investigation, type Mapping, type Report } from '@/lib/detective/engine'
 import { sampleInvestigation } from '@/lib/detective/sample'
 import type { Narrative } from '@/lib/detective/narrative'
@@ -97,7 +97,7 @@ export function DetectiveWorkspace() {
   }
   const ready = Boolean(prepared.table && mapping.metric && mapping.period && baseline && comparison && baseline !== comparison)
   return <div className="dd-workspace">
-    <div className="dd-statusbar"><span><i className={narrative ? 'dd-dot live' : 'dd-dot'} />{configured === null ? 'Checking configuration…' : configured ? 'Gemini configured' : 'Computed analysis available'}{narrative && ' · response received'}</span><span><ShieldCheck size={13} aria-hidden /> Key stays on the server</span></div>
+    <div className="dd-statusbar"><span><i className={narrative ? 'dd-dot live' : 'dd-dot'} />{configured === null ? 'Checking configuration…' : configured ? 'Gemini configured' : 'Computed analysis available'}{narrative && ' · response received'}</span></div>
     <div className="dd-layout">
       <aside className="dd-sidebar" aria-label="Investigation setup">
         <div className="dd-side-heading"><span className="dd-kicker">01 / THE INPUT</span>{files.length > 0 && <button type="button" className="dd-icon" aria-label="Clear investigation" onClick={reset} disabled={busy || reading}><X size={15} /></button>}</div>
