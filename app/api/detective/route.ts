@@ -4,7 +4,7 @@ import { detectiveModels, explain } from '@/lib/detective/narrative'
 import { hasGemini, RagError } from '@/lib/rag/gemini'
 import { errorResponse, guard, json, readJSON } from '@/lib/rag/http'
 
-export const maxDuration = 120
+export const maxDuration = 300
 const column = z.string().min(1).max(100)
 const schema = z.object({ files: z.array(z.object({ name: z.string().min(1).max(120), text: z.string().min(1).max(LIMITS.characters) })).min(1).max(2), join: z.object({ leftKey: column, rightKey: column }).optional(), mapping: z.object({ period: column, metric: column, segments: z.array(column).max(3), amount: column.optional(), rate: column.optional() }), baseline: z.string().min(1).max(120), comparison: z.string().min(1).max(120), question: z.string().trim().min(3).max(1200) })
 export async function POST(request: Request) {
