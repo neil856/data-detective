@@ -42,7 +42,7 @@
     "type": "git",
     "url": "https://github.com/neil856/data-detective"
   },
-  "homepage": "https://data-detective.vercel.app",
+  "homepage": "https://data-detective-three.vercel.app",
   "engines": {
     "node": ">=24"
   }

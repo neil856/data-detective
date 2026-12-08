@@ -2,7 +2,7 @@
 
 Investigate business metric changes with related CSVs, reproducible calculations and Gemini explanations linked to inspectable evidence.
 
-**[Live demo](https://data-detective.vercel.app)** · [Portfolio case study](https://palashverma.tech/projects/data-detective) · [All projects](https://palashverma.tech)
+**[Live demo](https://data-detective-three.vercel.app)** · [Portfolio case study](https://palashverma.tech/projects/data-detective) · [All projects](https://palashverma.tech)
 
 ![Next.js](https://img.shields.io/badge/Next.js-16-black?logo=next.js) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white) ![Gemini](https://img.shields.io/badge/Gemini-API-8E75B2?logo=googlegemini&logoColor=white) ![License: MIT](https://img.shields.io/badge/License-MIT-lime.svg)
 
